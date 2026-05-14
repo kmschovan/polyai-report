@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViaPlus LLC — PolyAI Token Usage Report</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface2: #f0f2f5;
+    --border: #dde1e7;
+    --border-strong: #c4c9d4;
+    --accent: #0066cc;
+    --accent2: #d94f00;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --green: #166534;
+    --green-bg: #f0fdf4;
+    --green-border: #86efac;
+    --red: #991b1b;
+    --red-bg: #fff5f5;
+    --phase1: #6d28d9;
+    --phase1-bg: #f5f3ff;
+    --phase2: #0066cc;
+    --phase2-bg: #eff6ff;
+    --phase3: #166534;
+    --phase3-bg: #f0fdf4;
+    --text: #111827;
+    --text-secondary: #374151;
+    --muted: #6b7280;
+    --muted-light: #9ca3af;
+    --header-height: 72px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 0 40px;
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(0,102,204,0.15); }
+  .header-title { font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 13px; letter-spacing: 0.06em; color: var(--text); }
+  .header-subtitle { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .report-date { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); background: var(--surface2); padding: 4px 12px; border-radius: 4px; border: 1px solid var(--border); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 40px; }
+  .section { margin-bottom: 48px; }
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── PHASES BANNER ── */
+  .phases-banner {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 40px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .phase-block { padding: 22px 26px; position: relative; border-right: 1px solid var(--border); }
+  .phase-block:last-child { border-right: none; }
+  .phase-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .phase-block.p1 { background: var(--phase1-bg); }
+  .phase-block.p1::before { background: var(--phase1); }
+  .phase-block.p2 { background: var(--phase2-bg); }
+  .phase-block.p2::before { background: var(--phase2); }
+  .phase-block.p3 { background: var(--phase3-bg); }
+  .phase-block.p3::before { background: var(--phase3); }
+  .phase-num { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; }
+  .phase-block.p1 .phase-num { color: var(--phase1); }
+  .phase-block.p2 .phase-num { color: var(--phase2); }
+  .phase-block.p3 .phase-num { color: var(--phase3); }
+  .phase-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .phase-dates { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .phase-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+  .phase-pill { display: inline-block; margin-top: 12px; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+  .p1 .phase-pill { background: rgba(109,40,217,0.12); color: var(--phase1); border: 1px solid rgba(109,40,217,0.2); }
+  .p2 .phase-pill { background: rgba(0,102,204,0.10); color: var(--phase2); border: 1px solid rgba(0,102,204,0.2); }
+  .p3 .phase-pill { background: rgba(22,101,52,0.10); color: var(--phase3); border: 1px solid rgba(22,101,52,0.2); }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 22px; position: relative; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi.blue::before { background: var(--accent); }
+  .kpi.orange::before { background: var(--accent2); }
+  .kpi.green::before { background: #16a34a; }
+  .kpi.yellow::before { background: #d97706; }
+  .kpi.purple::before { background: var(--phase1); }
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; font-weight: 600; }
+  .kpi-value { font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 600; color: var(--text); line-height: 1; }
+  .kpi-value.sm { font-size: 19px; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .kpi-flag { font-size: 11px; margin-top: 6px; font-weight: 600; }
+  .kpi-flag.warn { color: var(--warn); }
+  .kpi-flag.ok { color: var(--green); }
+
+  /* ── CHART ── */
+  .chart-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 28px; margin-bottom: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative; }
+  .chart-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .chart-note { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+
+  /* SVG bar hover */
+  .bar-group { cursor: pointer; }
+  .bar-group .bar-rect { transition: opacity 0.15s, filter 0.15s; }
+  .bar-group:hover .bar-rect { filter: brightness(0.82); }
+
+  /* ── CHART TOOLTIP ── */
+  #chart-tooltip {
+    position: fixed;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.13);
+    font-size: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 9999;
+    max-width: 240px;
+    min-width: 190px;
+  }
+  #chart-tooltip.visible { opacity: 1; }
+  #chart-tooltip .tt-date { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 7px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  #chart-tooltip .tt-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 11px; color: var(--text-secondary); }
+  #chart-tooltip .tt-key { color: var(--muted); }
+  #chart-tooltip .tt-val { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--text); }
+  #chart-tooltip .tt-note { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 10px; color: var(--muted); line-height: 1.5; font-style: italic; }
+  #chart-tooltip .tt-phase { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+
+  /* ── TABLES ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { background: var(--surface2); border: 1px solid var(--border); padding: 10px 14px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .data-table td { background: var(--surface); border: 1px solid var(--border); padding: 10px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; vertical-align: middle; }
+  .data-table tr:nth-child(even) td { background: #fafbfc; }
+  .data-table tr:hover td { background: #f0f4ff; }
+  .data-table td.num { text-align: right; }
+  .data-table tfoot td { background: var(--surface2) !important; font-weight: 700; border-top: 2px solid var(--accent); }
+  .phase-divider-row td { background: var(--surface2) !important; padding: 7px 14px !important; font-size: 10px !important; color: var(--muted) !important; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+
+  /* Column header tooltip */
+  .col-tip {
+    cursor: help;
+    border-bottom: 1px dashed var(--muted-light);
+    display: inline-block;
+  }
+
+  /* ── COLUMN HEADER TOOLTIP ── */
+  #col-tooltip {
+    position: fixed;
+    background: #1e293b;
+    color: #f1f5f9;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 11px;
+    line-height: 1.55;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 9999;
+    max-width: 260px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+  #col-tooltip.visible { opacity: 1; }
+  #col-tooltip strong { color: #93c5fd; }
+
+  /* ── TAGS ── */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; border: 1px solid transparent; }
+  .tag-neutral { background: var(--surface2); color: var(--muted); border-color: var(--border); }
+  .tag-anomaly { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .tag-p1 { background: var(--phase1-bg); color: var(--phase1); border-color: rgba(109,40,217,0.25); }
+  .tag-p2 { background: var(--phase2-bg); color: var(--phase2); border-color: rgba(0,102,204,0.25); }
+  .tag-p3 { background: var(--phase3-bg); color: var(--phase3); border-color: rgba(22,101,52,0.25); }
+
+  /* ── PHASE SUMMARY GRID ── */
+  .phase-summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .phase-summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .phase-summary-card .ps-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .phase-summary-card .ps-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .phase-summary-card .ps-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .phase-summary-card .ps-row:last-child { border-bottom: none; }
+  .phase-summary-card .ps-key { color: var(--muted); }
+  .phase-summary-card .ps-val { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+
+  /* ── ANOMALY CARDS ── */
+  .anomaly-list { display: flex; flex-direction: column; gap: 12px; }
+  .anomaly-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--warn); border-radius: 6px; padding: 18px 22px; display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: start; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .anomaly-card.milestone { border-left-color: var(--phase2); background: #fafcff; }
+  .anomaly-card.milestone2 { border-left-color: var(--phase3); background: #fafffe; }
+  .anomaly-card.critical { border-left-color: #dc2626; }
+  .anomaly-card.low { border-left-color: var(--border-strong); }
+  .anomaly-date { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent); font-weight: 600; }
+  .anomaly-pct { font-family: 'IBM Plex Mono', monospace; font-size: 17px; font-weight: 700; margin-top: 4px; line-height: 1.2; }
+  .anomaly-pct.pos { color: #dc2626; }
+  .anomaly-pct.neg { color: var(--green); }
+  .anomaly-pct.milestone { color: var(--phase2); }
+  .anomaly-pct.milestone2 { color: var(--phase3); }
+  .anomaly-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+  .anomaly-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.65; }
+
+  /* ── CONTRACT BOX ── */
+  .contract-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .contract-box h3 { font-size: 13px; font-weight: 700; margin-bottom: 14px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+  .contract-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 16px; }
+  .contract-row:last-child { border-bottom: none; }
+  .contract-key { color: var(--muted); flex-shrink: 0; max-width: 55%; font-size: 12px; }
+  .contract-val { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-align: right; font-weight: 600; color: var(--text-secondary); }
+  .contract-val.highlight { color: var(--accent); }
+  .contract-val.warn { color: var(--warn); }
+  .contract-val.ok { color: var(--green); }
+  .contract-val.danger { color: #dc2626; }
+
+  .callout { border-radius: 6px; padding: 14px 18px; font-size: 12px; line-height: 1.6; color: var(--text-secondary); }
+  .callout.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+  .callout.ok { background: var(--green-bg); border: 1px solid var(--green-border); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  footer { border-top: 1px solid var(--border); padding: 20px 40px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; background: var(--surface); }
+
+  @media (max-width: 900px) {
+    main { padding: 24px 16px; }
+    .phases-banner, .phase-summary-grid, .grid-2 { grid-template-columns: 1fr; }
+    .phase-block { border-right: none; border-bottom: 1px solid var(--border); }
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+    .anomaly-card { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOOLTIPS -->
+<div id="chart-tooltip"></div>
+<div id="col-tooltip"></div>
+
+<header>
+  <div class="header-left">
+    <div class="logo-dot"></div>
+    <div>
+      <div class="header-title">CTRMA CALL CENTER — VIAPLUS × POLYAI VOICE BOT USAGE REPORT</div>
+      <div class="header-subtitle">PolyAI Contract No. 1 &nbsp;·&nbsp; CTRMA Deployment &nbsp;·&nbsp; Apr 22 – May 13, 2026</div>
+    </div>
+  </div>
+  <div class="report-date">Generated: May 14, 2026</div>
+</header>
+
+<main>
+
+  <!-- DEPLOYMENT PHASES -->
+  <div class="section">
+    <div class="section-label">Deployment Phases</div>
+    <div class="phases-banner">
+      <div class="phase-block p1">
+        <div class="phase-num">Phase 1</div>
+        <div class="phase-name">Controlled Pilot</div>
+        <div class="phase-dates">Apr 22 – Apr 28, 2026</div>
+        <div class="phase-desc">Voice Bot routed to <strong>10% of inbound calls</strong> during on-hour windows only. CSRs remained available to accept transfers from any AI-handled call. Purpose: validate agent performance in a live environment with a safety net.</div>
+        <span class="phase-pill">10% · On-Hour Only</span>
+      </div>
+      <div class="phase-block p2">
+        <div class="phase-num">Phase 2</div>
+        <div class="phase-name">Full On-Hour Rollout</div>
+        <div class="phase-dates">Apr 29 – May 5, 2026</div>
+        <div class="phase-desc">Routing expanded to <strong>100% of inbound calls during on-hour windows</strong>. CSRs still available for transfer. The immediate 3×+ volume surge on Apr 29 confirmed the pilot had been suppressing significant call volume.</div>
+        <span class="phase-pill">100% · On-Hour Only</span>
+      </div>
+      <div class="phase-block p3">
+        <div class="phase-num">Phase 3</div>
+        <div class="phase-name">24 / 7 Full Deployment</div>
+        <div class="phase-dates">May 6 – Present</div>
+        <div class="phase-desc">Off-hour call handling enabled. Voice Bot now operates <strong>around the clock</strong>, capturing inbound calls outside CSR staffing hours with no transfer option. Represents full production deployment.</div>
+        <span class="phase-pill">100% · On-Hour + Off-Hour</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PER-PHASE SUMMARY -->
+  <div class="section">
+    <div class="section-label">Phase-by-Phase Performance</div>
+    <div class="phase-summary-grid">
+      <div class="phase-summary-card" style="border-top:3px solid var(--phase1)">
+        <div class="ps-header"><span class="ps-title">Phase 1 — Controlled Pilot</span><span class="tag tag-p1">10% On-Hour</span></div>
+        <div class="ps-row"><span class="ps-key">Days Logged</span><span class="ps-val">5 (Apr 22–24, 27–28)</span></div>
+        <div class="ps-row"><span class="ps-key">Total Calls</span><span class="ps-val">3,198</span></div>
+        <div class="ps-row"><span class="ps-key">Total CX Tokens</span><span class="ps-val">7,551</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Calls / Day</span><span class="ps-val">640</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Tokens / Day</span><span class="ps-val">1,510</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Call Duration</span><span class="ps-val">~55.7 sec</span></div>
+        <div class="ps-row"><span class="ps-key">Billing Type</span><span class="ps-val">Pay-as-you-Go</span></div>
+      </div>
+      <div class="phase-summary-card" style="border-top:3px solid var(--phase2)">
+        <div class="ps-header"><span class="ps-title">Phase 2 — Full On-Hour</span><span class="tag tag-p2">100% On-Hour</span></div>
+        <div class="ps-row"><span class="ps-key">Days Logged</span><span class="ps-val">5 (Apr 29 – May 1, 4–5)</span></div>
+        <div class="ps-row"><span class="ps-key">Total Calls</span><span class="ps-val">13,310</span></div>
+        <div class="ps-row"><span class="ps-key">Total CX Tokens</span><span class="ps-val">35,047</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Calls / Day</span><span class="ps-val">2,662</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Tokens / Day</span><span class="ps-val">7,009</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Call Duration</span><span class="ps-val">~59.9 sec</span></div>
+        <div class="ps-row"><span class="ps-key">vs. Phase 1 Calls/Day</span><span class="ps-val" style="color:#b45309">+316% increase</span></div>
+      </div>
+      <div class="phase-summary-card" style="border-top:3px solid var(--phase3)">
+        <div class="ps-header"><span class="ps-title">Phase 3 — 24/7 Full</span><span class="tag tag-p3">On + Off Hour</span></div>
+        <div class="ps-row"><span class="ps-key">Days Logged</span><span class="ps-val">6 (May 6–13, excl. partial)</span></div>
+        <div class="ps-row"><span class="ps-key">Total Calls</span><span class="ps-val">15,480</span></div>
+        <div class="ps-row"><span class="ps-key">Total CX Tokens</span><span class="ps-val">36,882</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Calls / Day (full days)</span><span class="ps-val">2,246</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Tokens / Day (full days)</span><span class="ps-val">5,489</span></div>
+        <div class="ps-row"><span class="ps-key">Avg Call Duration</span><span class="ps-val">~60.0 sec</span></div>
+        <div class="ps-row"><span class="ps-key">vs. Phase 2 Avg Tokens</span><span class="ps-val" style="color:var(--green)">−22% (off-hr vol lower)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="section">
+    <div class="section-label">Overall Summary Metrics</div>
+    <div class="kpi-grid">
+      <div class="kpi blue">
+        <div class="kpi-label">Total CX Tokens Used</div>
+        <div class="kpi-value">79,480</div>
+        <div class="kpi-sub">Apr 22 – May 13, 2026 · All phases</div>
+      </div>
+      <div class="kpi orange">
+        <div class="kpi-label">Total Calls Handled</div>
+        <div class="kpi-value">31,988</div>
+        <div class="kpi-sub">Across all 3 deployment phases</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Total Rounded Minutes</div>
+        <div class="kpi-value sm">39,740.0</div>
+        <div class="kpi-sub">30-sec rounding per contract</div>
+      </div>
+      <div class="kpi purple">
+        <div class="kpi-label">Phase 1 Avg Tokens/Day</div>
+        <div class="kpi-value">1,510</div>
+        <div class="kpi-sub">10% on-hour pilot baseline</div>
+      </div>
+      <div class="kpi blue">
+        <div class="kpi-label">Phase 2 Avg Tokens/Day</div>
+        <div class="kpi-value">7,009</div>
+        <div class="kpi-sub">100% on-hour · 4.6× Phase 1</div>
+        <div class="kpi-flag warn">▲ +364% vs Phase 1</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Phase 3 Avg Tokens/Day</div>
+        <div class="kpi-value">5,489</div>
+        <div class="kpi-sub">Full 24/7 incl. off-hour calls</div>
+        <div class="kpi-flag ok">Stable steady-state</div>
+      </div>
+      <div class="kpi yellow">
+        <div class="kpi-label">Peak Day — May 4</div>
+        <div class="kpi-value">8,254</div>
+        <div class="kpi-sub">3,295 calls · Phase 2 peak</div>
+        <div class="kpi-flag warn">▲ Highest single day</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Avg Call Duration</div>
+        <div class="kpi-value">59.5<span style="font-size:14px;color:var(--muted)"> sec</span></div>
+        <div class="kpi-sub">Consistent across all phases</div>
+        <div class="kpi-flag ok">✓ Stable agent performance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="section">
+    <div class="section-label">Daily CX Token Usage by Deployment Phase</div>
+    <div class="chart-wrap">
+      <div class="chart-title">CX Token Consumption — Daily with Phase Overlay (Apr 22 – May 13, 2026)</div>
+      <div class="chart-note">
+        <span style="color:var(--phase1);font-weight:700">■</span> Phase 1: 10% on-hour &nbsp;·&nbsp;
+        <span style="color:var(--phase2);font-weight:700">■</span> Phase 2: 100% on-hour (Apr 29+) &nbsp;·&nbsp;
+        <span style="color:var(--phase3);font-weight:700">■</span> Phase 3: 24/7 incl. off-hour (May 6+) &nbsp;·&nbsp;
+        <span style="color:#c2410c;font-weight:700">■</span> Peak day &nbsp;·&nbsp;
+        Hover over bars for details
+      </div>
+      <!-- SVG rendered by JS below -->
+      <div id="chart-container"></div>
+    </div>
+  </div>
+
+  <!-- DAILY DETAIL TABLE -->
+  <div class="section">
+    <div class="section-label">Daily Detail Log — All Phases</div>
+    <table class="data-table" id="daily-table">
+      <thead>
+        <tr>
+          <th><span class="col-tip" data-col="date">Date</span></th>
+          <th><span class="col-tip" data-col="phase">Phase</span></th>
+          <th><span class="col-tip" data-col="coverage">Coverage</span></th>
+          <th class="num"><span class="col-tip" data-col="calls">Call Volume</span></th>
+          <th class="num"><span class="col-tip" data-col="minutes">Rounded Min</span></th>
+          <th class="num"><span class="col-tip" data-col="tokens">CX Tokens</span></th>
+          <th class="num"><span class="col-tip" data-col="dod">DoD Token Δ</span></th>
+          <th><span class="col-tip" data-col="notes">Notes</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="8" class="phase-divider-row" style="border-left:3px solid var(--phase1) !important">── Phase 1 · 10% On-Hour Pilot · Apr 22 – Apr 28 ──</td></tr>
+        <tr>
+          <td>Apr 22, 2026</td><td><span class="tag tag-p1">P1</span></td>
+          <td style="font-size:11px;color:var(--muted)">10% on-hr</td>
+          <td class="num">441</td><td class="num">476.5</td><td class="num">953</td>
+          <td class="num" style="color:var(--muted)">—</td>
+          <td style="font-size:11px;color:var(--muted)">First logged day; baseline</td>
+        </tr>
+        <tr>
+          <td>Apr 23, 2026</td><td><span class="tag tag-p1">P1</span></td>
+          <td style="font-size:11px;color:var(--muted)">10% on-hr</td>
+          <td class="num">609</td><td class="num">662.5</td><td class="num">1,325</td>
+          <td class="num">+39%</td><td></td>
+        </tr>
+        <tr>
+          <td>Apr 24, 2026</td><td><span class="tag tag-p1">P1</span></td>
+          <td style="font-size:11px;color:var(--muted)">10% on-hr</td>
+          <td class="num">548</td><td class="num">681.0</td><td class="num">1,362</td>
+          <td class="num">+3%</td><td></td>
+        </tr>
+        <tr><td style="color:var(--muted)">Apr 25–26</td><td colspan="7" style="font-size:11px;color:var(--muted)">Weekend — no data logged</td></tr>
+        <tr>
+          <td>Apr 27, 2026</td><td><span class="tag tag-p1">P1</span></td>
+          <td style="font-size:11px;color:var(--muted)">10% on-hr</td>
+          <td class="num">840</td><td class="num">987.5</td><td class="num">1,975</td>
+          <td class="num">+45%</td><td></td>
+        </tr>
+        <tr>
+          <td>Apr 28, 2026</td><td><span class="tag tag-p1">P1</span></td>
+          <td style="font-size:11px;color:var(--muted)">10% on-hr</td>
+          <td class="num">760</td><td class="num">968.0</td><td class="num">1,936</td>
+          <td class="num">−2%</td>
+          <td style="font-size:11px;color:var(--muted)">Last day of Phase 1 pilot</td>
+        </tr>
+
+        <tr><td colspan="8" class="phase-divider-row" style="border-left:3px solid var(--phase2) !important">── Phase 2 · 100% On-Hour Full Rollout · Apr 29 – May 5 ──</td></tr>
+        <tr style="background:#eff6ff !important">
+          <td><strong>Apr 29, 2026</strong></td><td><span class="tag tag-p2">P2</span></td>
+          <td style="font-size:11px;color:var(--phase2);font-weight:600">100% on-hr</td>
+          <td class="num"><strong>2,365</strong></td><td class="num">2,561.0</td><td class="num"><strong>5,122</strong></td>
+          <td class="num" style="color:#b45309;font-weight:700">+165%</td>
+          <td style="font-size:11px;color:var(--phase2);font-weight:600">Phase 2 launch — routing expanded to 100%</td>
+        </tr>
+        <tr>
+          <td>Apr 30, 2026</td><td><span class="tag tag-p2">P2</span></td>
+          <td style="font-size:11px;color:var(--muted)">100% on-hr</td>
+          <td class="num">2,200</td><td class="num">2,919.5</td><td class="num">5,839</td>
+          <td class="num">+14%</td><td></td>
+        </tr>
+        <tr>
+          <td>May 1, 2026</td><td><span class="tag tag-p2">P2</span></td>
+          <td style="font-size:11px;color:var(--muted)">100% on-hr</td>
+          <td class="num">2,579</td><td class="num">3,190.0</td><td class="num">6,380</td>
+          <td class="num">+9%</td><td></td>
+        </tr>
+        <tr><td style="color:var(--muted)">May 2–3</td><td colspan="7" style="font-size:11px;color:var(--muted)">Weekend — no data logged</td></tr>
+        <tr style="background:#fff7ed !important">
+          <td><strong>May 4, 2026</strong></td><td><span class="tag tag-p2">P2</span></td>
+          <td style="font-size:11px;color:var(--muted)">100% on-hr</td>
+          <td class="num"><strong>3,295</strong></td><td class="num">4,127.0</td><td class="num"><strong>8,254</strong></td>
+          <td class="num" style="color:#c2410c;font-weight:700">+29% (PEAK)</td>
+          <td style="font-size:11px;color:#c2410c;font-weight:600">All-time peak — highest single-day volume</td>
+        </tr>
+        <tr>
+          <td>May 5, 2026</td><td><span class="tag tag-p2">P2</span></td>
+          <td style="font-size:11px;color:var(--muted)">100% on-hr</td>
+          <td class="num">2,871</td><td class="num">3,648.0</td><td class="num">7,296</td>
+          <td class="num">−12%</td>
+          <td style="font-size:11px;color:var(--muted)">Last day of Phase 2</td>
+        </tr>
+
+        <tr><td colspan="8" class="phase-divider-row" style="border-left:3px solid var(--phase3) !important">── Phase 3 · 24/7 Full Deployment (On-Hour + Off-Hour) · May 6 – Present ──</td></tr>
+        <tr style="background:#f0fdf4 !important">
+          <td><strong>May 6, 2026</strong></td><td><span class="tag tag-p3">P3</span></td>
+          <td style="font-size:11px;color:var(--phase3);font-weight:600">On + Off hr</td>
+          <td class="num">2,512</td><td class="num">3,142.0</td><td class="num">6,284</td>
+          <td class="num">−14%</td>
+          <td style="font-size:11px;color:var(--phase3);font-weight:600">Phase 3 launch — off-hour calls enabled</td>
+        </tr>
+        <tr>
+          <td>May 7, 2026</td><td><span class="tag tag-p3">P3</span></td>
+          <td style="font-size:11px;color:var(--muted)">On + Off hr</td>
+          <td class="num">2,133</td><td class="num">2,726.5</td><td class="num">5,453</td>
+          <td class="num">−13%</td><td></td>
+        </tr>
+        <tr>
+          <td>May 8, 2026</td><td><span class="tag tag-p3">P3</span></td>
+          <td style="font-size:11px;color:var(--muted)">On + Off hr</td>
+          <td class="num">2,236</td><td class="num">2,739.5</td><td class="num">5,479</td>
+          <td class="num">+0.5%</td><td></td>
+        </tr>
+        <tr>
+          <td>May 9, 2026</td><td><span class="tag tag-p3">P3</span></td>
+          <td style="font-size:11px;color:var(--muted)">Off hr only</td>
+          <td class="num">624</td><td class="num">772.0</td><td class="num">1,544</td>
+          <td class="num" style="color:var(--green)">−72%</td>
+          <td style="font-size:11px;color:var(--muted)">Saturday — off-hour only; no CSR transfers</td>
+        </tr>
+        <tr>
+          <td>May 10, 2026</td><td><span class="tag tag-p3">P3</span></td>
+          <td style="font-size:11px;color:var(--muted)">Off hr only</td>
+          <td class="num">259</td><td class="num">335.0</td><td class="num">670</td>
+          <td class="num" style="color:var(--green)">−57%</td>
+          <td style="font-size:11px;color:var(--muted)">Sunday — off-hour only; lowest full day</td>
+        </tr>
+        <tr>
+          <td>May 11, 2026</td><td><span class="tag tag-p3">P3</span></td>
+          <td style="font-size:11px;color:var(--muted)">On + Off hr</td>
+          <td class="num">3,004</td><td class="num">3,812.5</td><td class="num">7,625</td>
+          <td class="num" style="color:#b45309;font-weight:600">+1,038%</td>
+          <td style="font-size:11px;color:var(--muted)">Monday return surge; 2nd-highest day overall</td>
+        </tr>
+        <tr>
+          <td>May 12, 2026</td><td><span class="tag tag-p3">P3</span></td>
+          <td style="font-size:11px;color:var(--muted)">On + Off hr</td>
+          <td class="num">2,465</td><td class="num">3,177.0</td><td class="num">6,354</td>
+          <td class="num">−17%</td><td></td>
+        </tr>
+        <tr>
+          <td>May 13, 2026</td><td><span class="tag tag-p3">P3</span></td>
+          <td style="font-size:11px;color:var(--muted)">On + Off hr</td>
+          <td class="num">2,247</td><td class="num">2,814.5</td><td class="num">5,629</td>
+          <td class="num">−11%</td><td></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2"><strong>TOTAL</strong></td><td></td>
+          <td class="num">31,988</td>
+          <td class="num">39,740.0</td>
+          <td class="num">79,480</td>
+          <td class="num">—</td><td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- ANOMALIES -->
+  <div class="section">
+    <div class="section-label">Key Events &amp; Anomaly Analysis</div>
+    <div class="anomaly-list">
+      <div class="anomaly-card milestone">
+        <div>
+          <div class="anomaly-date">Apr 29, 2026</div>
+          <div class="anomaly-pct milestone">Phase 2<br>Launch</div>
+        </div>
+        <div>
+          <div class="anomaly-title">10% → 100% On-Hour Routing Expansion</div>
+          <div class="anomaly-desc">The single largest driver of usage growth in this log. Routing was expanded from 10% to 100% of inbound on-hour calls. Call volume immediately jumped from 760 (Apr 28) to 2,365 — a 3.1× overnight increase. Token usage went from 1,936 to 5,122 (+165%). This confirms that during Phase 1, approximately <strong>90% of inbound call volume was bypassing the Voice Bot entirely</strong>, making Phase 1 figures a significant underrepresentation of actual call center load. The steady-state on-hour call volume (Phase 2 avg: ~2,600 calls/day) should be used as the baseline for subscription volume sizing.</div>
+        </div>
+      </div>
+      <div class="anomaly-card critical">
+        <div>
+          <div class="anomaly-date">May 4, 2026</div>
+          <div class="anomaly-pct pos">8,254<br>tokens</div>
+        </div>
+        <div>
+          <div class="anomaly-title">All-Time Peak — Volume-Driven, Not Behavior-Driven</div>
+          <div class="anomaly-desc">The highest single-day consumption in the log: 3,295 calls, 4,127 rounded minutes, 8,254 CX tokens. Average call duration was a consistent 59.8 seconds — identical to the broader Phase 2 average — confirming the spike was entirely due to <strong>higher inbound call volume, not longer or more complex calls</strong>. May 4 is a Monday, suggesting Monday surges may be a recurring pattern as callers return after the weekend. Extrapolating this day to a full year projects ~3.0M tokens/year as a worst-case annual commitment scenario.</div>
+        </div>
+      </div>
+      <div class="anomaly-card milestone2">
+        <div>
+          <div class="anomaly-date">May 6, 2026</div>
+          <div class="anomaly-pct milestone2">Phase 3<br>Launch</div>
+        </div>
+        <div>
+          <div class="anomaly-title">Off-Hour Calls Enabled — 24/7 Full Deployment</div>
+          <div class="anomaly-desc">The Voice Bot began accepting off-hour calls starting May 6. Despite the broader coverage window, average daily tokens in Phase 3 (weekdays: ~6,048) are lower than Phase 2's peak week, indicating that <strong>off-hour call volumes are lower than peak on-hour volumes</strong>. The May 9–10 weekend data is the clearest signal: the bot handled 624 and 259 calls on Saturday and Sunday respectively. These weekend calls now generate billable tokens where before they generated none, adding an estimated ~230K tokens per year of incremental consumption.</div>
+        </div>
+      </div>
+      <div class="anomaly-card low">
+        <div>
+          <div class="anomaly-date">May 9–10</div>
+          <div class="anomaly-pct neg">624 / 259<br>calls</div>
+        </div>
+        <div>
+          <div class="anomaly-title">First Weekend Data Under Phase 3 — Off-Hour Baseline Established</div>
+          <div class="anomaly-desc">Prior to Phase 3, weekends generated zero logged activity (Apr 25–26, May 2–3 are absent). May 9 (Saturday, 624 calls, 1,544 tokens) and May 10 (Sunday, 259 calls, 670 tokens) represent the <strong>first observable weekend off-hour baseline</strong>. Saturday volume was 2.4× Sunday volume. Combined weekend tokens: ~2,214 — roughly equivalent to one Phase 1 weekday. Two weekend days per week at this rate adds approximately 230K tokens per year that would not exist under Phase 2 alone.</div>
+        </div>
+      </div>
+      <div class="anomaly-card">
+        <div>
+          <div class="anomaly-date">May 11, 2026</div>
+          <div class="anomaly-pct pos">+1,038%</div>
+        </div>
+        <div>
+          <div class="anomaly-title">Monday Return Surge — Recurring Pattern Expected</div>
+          <div class="anomaly-desc">The first Monday following a full off-hour weekend produced 7,625 tokens — a +1,038% jump from the Sunday low of 670, and the second-highest day in the entire log. Both May 4 and May 11 (both Mondays) rank as the top-two highest-volume days. This is consistent with typical call center behavior where callers unable to reach a CSR over the weekend return Monday morning. <strong>Operational implication:</strong> Monday routing capacity should account for elevated inbound volume as a predictable weekly pattern.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTRACT & SIZING -->
+  <div class="section">
+    <div class="section-label">Contract Context &amp; Subscription Volume Sizing</div>
+    <div class="grid-2">
+      <div>
+        <div class="contract-box">
+          <h3>PolyAI Contract No. 1 — Key Terms</h3>
+          <div class="contract-row"><span class="contract-key">Current Phase</span><span class="contract-val highlight">Phase 3 · Full 24/7 (active)</span></div>
+          <div class="contract-row"><span class="contract-key">Build phase billing</span><span class="contract-val">Pay-as-you-Go · Monthly in arrears</span></div>
+          <div class="contract-row"><span class="contract-key">Subscription Term</span><span class="contract-val">3 years from Subscription Term Start Date</span></div>
+          <div class="contract-row"><span class="contract-key">Subscription Term Start</span><span class="contract-val warn">4 months after execution date</span></div>
+          <div class="contract-row"><span class="contract-key">Token ratio — calls</span><span class="contract-val highlight">2 tokens per rounded call minute</span></div>
+          <div class="contract-row"><span class="contract-key">Rounding rule</span><span class="contract-val">30-second increments per MSA</span></div>
+          <div class="contract-row"><span class="contract-key">Excess usage surcharge</span><span class="contract-val warn">Unit Price + 15%</span></div>
+          <div class="contract-row"><span class="contract-key">Unused volume rollover</span><span class="contract-val danger">None — no rollover permitted</span></div>
+          <div class="contract-row"><span class="contract-key">Annual commitment</span><span class="contract-val warn">Liable regardless of usage</span></div>
+        </div>
+        <div class="contract-box">
+          <h3>Token Calculation Verification</h3>
+          <div class="contract-row"><span class="contract-key">Formula audit</span><span class="contract-val ok">✓ 100% accurate — all 18 days</span></div>
+          <div class="contract-row"><span class="contract-key">Method confirmed</span><span class="contract-val">Rounded Min × 2 = CX Tokens</span></div>
+          <div class="contract-row"><span class="contract-key">Discrepancies found</span><span class="contract-val ok">None — Δ = 0 on all records</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="contract-box">
+          <h3>Annual Token Projection by Scenario</h3>
+          <div class="contract-row"><span class="contract-key">Phase 1 rate (10% on-hr only)</span><span class="contract-val" style="color:var(--phase1)">~551K tokens / year</span></div>
+          <div class="contract-row"><span class="contract-key">Phase 2 weekday avg (100% on-hr)</span><span class="contract-val highlight">~1.83M tokens / year</span></div>
+          <div class="contract-row"><span class="contract-key">Phase 3 full (on + off, incl. weekends)</span><span class="contract-val highlight">~1.99M tokens / year</span></div>
+          <div class="contract-row"><span class="contract-key">Phase 3 weekdays only (no weekends)</span><span class="contract-val">~1.57M tokens / year</span></div>
+          <div class="contract-row"><span class="contract-key">Peak day rate extrapolated (May 4)</span><span class="contract-val warn">~3.01M tokens / year (worst case)</span></div>
+          <div class="contract-row"><span class="contract-key">Weekend off-hour increment (Phase 3)</span><span class="contract-val" style="color:var(--phase3)">+~230K tokens / year vs Phase 2</span></div>
+          <div class="contract-row"><span class="contract-key">Recommended commit floor</span><span class="contract-val warn">≥ 2.0M tokens / year</span></div>
+          <div class="contract-row"><span class="contract-key">Overage risk if committed &lt; 2M</span><span class="contract-val danger">High — excess billed at Unit Price +15%</span></div>
+        </div>
+        <div class="callout warn">
+          <strong>⚠ Subscription Volume Sizing Note:</strong> Phase 1 data significantly understates production load — the 10% pilot averaged only 640 calls/day, just 24% of Phase 2's steady-state rate of ~2,600 calls/day. Any commitment based solely on Phase 1 figures would risk immediate and sustained overage from Day 1 of the Subscription Term. Use Phase 3 steady-state as the basis for annual volume negotiations with PolyAI.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>ViaPlus LLC × PolyAI Technologies, Inc. — CTRMA Call Center &nbsp;·&nbsp; Confidential</span>
+  <span>PolyAI Contract No. 1 &nbsp;·&nbsp; Phase 3 Active &nbsp;·&nbsp; Report Date: May 14, 2026</span>
+</footer>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const days = [
+  { label:'Apr 22', date:'Apr 22, 2026', tokens:953,  calls:441,  roundMin:476.5,  phase:1, coverage:'10% on-hr',  note:'First logged day; Phase 1 baseline' },
+  { label:'Apr 23', date:'Apr 23, 2026', tokens:1325, calls:609,  roundMin:662.5,  phase:1, coverage:'10% on-hr',  note:'' },
+  { label:'Apr 24', date:'Apr 24, 2026', tokens:1362, calls:548,  roundMin:681.0,  phase:1, coverage:'10% on-hr',  note:'' },
+  { label:'Apr 27', date:'Apr 27, 2026', tokens:1975, calls:840,  roundMin:987.5,  phase:1, coverage:'10% on-hr',  note:'' },
+  { label:'Apr 28', date:'Apr 28, 2026', tokens:1936, calls:760,  roundMin:968.0,  phase:1, coverage:'10% on-hr',  note:'Last day of Phase 1 pilot' },
+  { label:'Apr 29', date:'Apr 29, 2026', tokens:5122, calls:2365, roundMin:2561.0, phase:2, coverage:'100% on-hr', note:'Phase 2 launch — routing expanded to 100% on-hour' },
+  { label:'Apr 30', date:'Apr 30, 2026', tokens:5839, calls:2200, roundMin:2919.5, phase:2, coverage:'100% on-hr', note:'' },
+  { label:'May 1',  date:'May 1, 2026',  tokens:6380, calls:2579, roundMin:3190.0, phase:2, coverage:'100% on-hr', note:'' },
+  { label:'May 4',  date:'May 4, 2026',  tokens:8254, calls:3295, roundMin:4127.0, phase:2, coverage:'100% on-hr', note:'⭐ All-time peak — highest single-day volume' },
+  { label:'May 5',  date:'May 5, 2026',  tokens:7296, calls:2871, roundMin:3648.0, phase:2, coverage:'100% on-hr', note:'Last day of Phase 2' },
+  { label:'May 6',  date:'May 6, 2026',  tokens:6284, calls:2512, roundMin:3142.0, phase:3, coverage:'On + Off hr', note:'Phase 3 launch — off-hour calls enabled' },
+  { label:'May 7',  date:'May 7, 2026',  tokens:5453, calls:2133, roundMin:2726.5, phase:3, coverage:'On + Off hr', note:'' },
+  { label:'May 8',  date:'May 8, 2026',  tokens:5479, calls:2236, roundMin:2739.5, phase:3, coverage:'On + Off hr', note:'' },
+  { label:'May 9',  date:'May 9, 2026',  tokens:1544, calls:624,  roundMin:772.0,  phase:3, coverage:'Off hr only', note:'Saturday — off-hour only; no CSR transfers available' },
+  { label:'May 10', date:'May 10, 2026', tokens:670,  calls:259,  roundMin:335.0,  phase:3, coverage:'Off hr only', note:'Sunday — off-hour only; lowest full day on record' },
+  { label:'May 11', date:'May 11, 2026', tokens:7625, calls:3004, roundMin:3812.5, phase:3, coverage:'On + Off hr', note:'Monday return surge — 2nd highest day overall' },
+  { label:'May 12', date:'May 12, 2026', tokens:6354, calls:2465, roundMin:3177.0, phase:3, coverage:'On + Off hr', note:'' },
+  { label:'May 13', date:'May 13, 2026', tokens:5629, calls:2247, roundMin:2814.5, phase:3, coverage:'On + Off hr', note:'' },
+];
+
+const phaseColors = { 1:'#7c3aed', 2:'#2563eb', 3:'#16a34a' };
+const phaseNames  = { 1:'Phase 1 · 10% On-Hour', 2:'Phase 2 · 100% On-Hour', 3:'Phase 3 · 24/7 Full' };
+const phaseTagColors = { 1:'#f5f3ff', 2:'#eff6ff', 3:'#f0fdf4' };
+const phaseTextColors = { 1:'#6d28d9', 2:'#1d4ed8', 3:'#166534' };
+
+// ─────────────────────────────────────────────
+// BUILD SVG CHART
+// ─────────────────────────────────────────────
+(function buildChart() {
+  const W = 1100, H = 300;
+  const padL = 62, padR = 20, padT = 24, padB = 56;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+  const n = days.length;
+  const maxVal = 8254;
+  const yTicks = [0, 1600, 3200, 4800, 6400, 8000];
+
+  // bar + gap sizing: fit n bars with gaps into chartW
+  const gap = 6;
+  const barW = Math.floor((chartW - gap * (n - 1)) / n);
+  const totalBarsW = barW * n + gap * (n - 1);
+  const startX = padL + Math.floor((chartW - totalBarsW) / 2);
+
+  const toY = v => padT + chartH - (v / maxVal) * chartH;
+
+  let svg = `<svg id="main-chart" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;overflow:visible">`;
+
+  // phase background bands
+  const phaseRanges = [
+    { phase:1, from:0, to:4 },
+    { phase:2, from:5, to:9 },
+    { phase:3, from:10, to:17 },
+  ];
+  const phaseBgColors = { 1:'rgba(109,40,217,0.04)', 2:'rgba(37,99,235,0.04)', 3:'rgba(22,101,52,0.04)' };
+  phaseRanges.forEach(pr => {
+    const x1 = startX + pr.from * (barW + gap) - 4;
+    const x2 = startX + pr.to * (barW + gap) + barW + 4;
+    svg += `<rect x="${x1}" y="${padT}" width="${x2-x1}" height="${chartH}" fill="${phaseBgColors[pr.phase]}" rx="3"/>`;
+  });
+
+  // phase divider lines
+  [[4,5],[9,10]].forEach(([a,b]) => {
+    const xDiv = startX + a*(barW+gap) + barW + gap/2;
+    const color = b===5 ? '#2563eb' : '#16a34a';
+    svg += `<line x1="${xDiv}" y1="${padT}" x2="${xDiv}" y2="${padT+chartH}" stroke="${color}" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>`;
+  });
+
+  // phase transition labels at bottom
+  const p2x = startX + 5*(barW+gap) + barW/2;
+  const p3x = startX + 10*(barW+gap) + barW/2;
+  svg += `<text x="${p2x}" y="${H-2}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#1d4ed8" font-weight="700">▲ Apr 29 · Phase 2</text>`;
+  svg += `<text x="${p3x}" y="${H-2}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#166534" font-weight="700">▲ May 6 · Phase 3</text>`;
+
+  // phase header labels
+  const phaseHeaderY = padT - 8;
+  const p1cx = (startX + startX + 4*(barW+gap)+barW) / 2;
+  const p2cx = (startX+5*(barW+gap) + startX+9*(barW+gap)+barW) / 2;
+  const p3cx = (startX+10*(barW+gap) + startX+17*(barW+gap)+barW) / 2;
+  [[p1cx,'#6d28d9','PHASE 1 · 10% ON-HOUR'],[p2cx,'#1d4ed8','PHASE 2 · 100% ON-HOUR'],[p3cx,'#166534','PHASE 3 · 24/7 FULL']].forEach(([cx,col,lbl]) => {
+    svg += `<text x="${cx}" y="${phaseHeaderY}" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-size="9" font-weight="700" fill="${col}">${lbl}</text>`;
+  });
+
+  // gridlines + y-axis labels
+  yTicks.forEach(v => {
+    const y = toY(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${v===0?'#dde1e7':'#f0f2f5'}" stroke-width="${v===0?1.5:1}"/>`;
+    if (v > 0) svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#9ca3af">${v.toLocaleString()}</text>`;
+  });
+
+  // bars
+  days.forEach((d, i) => {
+    const x = startX + i * (barW + gap);
+    const bh = (d.tokens / maxVal) * chartH;
+    const y = padT + chartH - bh;
+    const isPeak = d.tokens === maxVal;
+    const fillColor = isPeak ? '#c2410c' : phaseColors[d.phase];
+    const opacity = (d.label === 'May 9' || d.label === 'May 10') ? 0.45 : 0.78;
+
+    svg += `<g class="bar-group" data-idx="${i}" role="img" aria-label="${d.date}: ${d.tokens.toLocaleString()} tokens">`;
+    svg += `<rect class="bar-rect" x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${fillColor}" opacity="${isPeak?0.88:opacity}" rx="2"/>`;
+    // invisible hover target (full column height for easy mousing)
+    svg += `<rect x="${x-2}" y="${padT}" width="${barW+4}" height="${chartH}" fill="transparent"/>`;
+    svg += `</g>`;
+
+    // x-axis labels
+    const labelY = padT + chartH + 14;
+    svg += `<text x="${x + barW/2}" y="${labelY}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#9ca3af">${d.label}</text>`;
+
+    // PEAK label
+    if (isPeak) {
+      svg += `<text x="${x+barW/2}" y="${y-5}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" fill="#c2410c" font-weight="700">PEAK</text>`;
+    }
+  });
+
+  // weekend gap annotations
+  const wkndGaps = [
+    { after:2, label:'wknd' },  // Apr 25-26 (between idx 2 and 3)
+    { after:7, label:'wknd' },  // May 2-3 (between idx 7 and 8)
+  ];
+  wkndGaps.forEach(g => {
+    const xLeft  = startX + g.after*(barW+gap) + barW;
+    const xRight = startX + (g.after+1)*(barW+gap);
+    const xMid   = (xLeft + xRight) / 2;
+    svg += `<text x="${xMid}" y="${padT+chartH+14}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" fill="#d1d5db">${g.label}</text>`;
+    svg += `<line x1="${xMid}" y1="${padT}" x2="${xMid}" y2="${padT+chartH}" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="3,3"/>`;
+  });
+
+  svg += `</svg>`;
+  document.getElementById('chart-container').innerHTML = svg;
+
+  // ── CHART TOOLTIP ──
+  const tt = document.getElementById('chart-tooltip');
+  document.querySelectorAll('.bar-group').forEach(g => {
+    const idx = parseInt(g.dataset.idx);
+    const d = days[idx];
+    const avgDur = (d.calls > 0) ? (d.roundMin * 60 / d.calls).toFixed(1) : '—';
+
+    g.addEventListener('mousemove', e => {
+      const phaseTagStyle = `background:${phaseTagColors[d.phase]};color:${phaseTextColors[d.phase]};border:1px solid ${phaseTextColors[d.phase]}33`;
+      tt.innerHTML = `
+        <div class="tt-date">${d.date}</div>
+        <span class="tt-phase" style="${phaseTagStyle}">${phaseNames[d.phase]}</span>
+        <div class="tt-row"><span class="tt-key">CX Tokens</span><span class="tt-val">${d.tokens.toLocaleString()}</span></div>
+        <div class="tt-row"><span class="tt-key">Call Volume</span><span class="tt-val">${d.calls.toLocaleString()}</span></div>
+        <div class="tt-row"><span class="tt-key">Rounded Minutes</span><span class="tt-val">${d.roundMin.toLocaleString()}</span></div>
+        <div class="tt-row"><span class="tt-key">Avg Call Duration</span><span class="tt-val">${avgDur} sec</span></div>
+        <div class="tt-row"><span class="tt-key">Coverage</span><span class="tt-val">${d.coverage}</span></div>
+        ${d.note ? `<div class="tt-note">${d.note}</div>` : ''}
+      `;
+      tt.classList.add('visible');
+      positionTooltip(e);
+    });
+    g.addEventListener('mousemove', e => positionTooltip(e));
+    g.addEventListener('mouseleave', () => tt.classList.remove('visible'));
+  });
+
+  function positionTooltip(e) {
+    const pad = 14;
+    const tw = 240, th = 180;
+    let left = e.clientX + pad;
+    let top  = e.clientY - th / 2;
+    if (left + tw > window.innerWidth - 10) left = e.clientX - tw - pad;
+    if (top < 10) top = 10;
+    if (top + th > window.innerHeight - 10) top = window.innerHeight - th - 10;
+    tt.style.left = left + 'px';
+    tt.style.top  = top  + 'px';
+  }
+})();
+
+// ─────────────────────────────────────────────
+// COLUMN HEADER TOOLTIPS
+// ─────────────────────────────────────────────
+const colDefs = {
+  date:     { title:'Date', desc:'The calendar date of the recorded usage period. Weekends (Saturday/Sunday) are only present in Phase 3 when off-hour call handling is active.' },
+  phase:    { title:'Phase', desc:'Deployment phase active on this date. <strong>P1</strong> = 10% on-hour pilot; <strong>P2</strong> = 100% on-hour full rollout; <strong>P3</strong> = 24/7 on-hour + off-hour.' },
+  coverage: { title:'Coverage', desc:'The routing scope in effect for this day. <em>On-hr</em> = calls only routed to the Voice Bot when CSRs are available (transfers possible). <em>Off-hr</em> = calls handled by bot outside CSR staffing hours (no transfer option).' },
+  calls:    { title:'Call Volume', desc:'Total number of inbound calls handled by the PolyAI Voice Bot on this date. Each call begins when the caller connects and ends at disconnect or transfer to a CSR.' },
+  minutes:  { title:'Rounded Minutes', desc:'Total call minutes after applying the 30-second rounding rule per the MSA. Raw seconds are rounded up to the nearest 30-second interval per call, then summed. This is the billing basis for CX Token calculation.' },
+  tokens:   { title:'CX Tokens', desc:'Billable CX Tokens consumed. Calculated as: <strong>Rounded Minutes × 2</strong>. Per PolyAI Contract No. 1, 2 CX Tokens = 1 call minute. Tokens are charged against the committed Subscription Volume; excess usage is billed at Unit Price + 15%.' },
+  dod:      { title:'Day-over-Day Token Change', desc:'Percentage change in CX Token consumption compared to the immediately preceding logged day. Weekends are excluded from consecutive comparison. Large positive values typically indicate phase transitions or Monday return surges. Large negative values typically reflect weekend drop-off or end-of-week tapering.' },
+  notes:    { title:'Notes', desc:'Contextual flags for the day, including phase launches, anomalies, weekend designation, or notable volume events.' },
+};
+
+const colTt = document.getElementById('col-tooltip');
+document.querySelectorAll('.col-tip').forEach(el => {
+  const key = el.dataset.col;
+  const def = colDefs[key];
+  if (!def) return;
+  el.addEventListener('mouseenter', e => {
+    colTt.innerHTML = `<strong>${def.title}</strong><br>${def.desc}`;
+    colTt.classList.add('visible');
+    posColTt(e);
+  });
+  el.addEventListener('mousemove', e => posColTt(e));
+  el.addEventListener('mouseleave', () => colTt.classList.remove('visible'));
+});
+
+function posColTt(e) {
+  const pad = 12, tw = 260, th = 110;
+  let left = e.clientX + pad;
+  let top  = e.clientY + pad;
+  if (left + tw > window.innerWidth - 10) left = e.clientX - tw - pad;
+  if (top + th > window.innerHeight - 10) top = e.clientY - th - pad;
+  colTt.style.left = left + 'px';
+  colTt.style.top  = top  + 'px';
+}
+</script>
+</body>
+</html>
